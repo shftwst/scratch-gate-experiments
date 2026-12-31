@@ -6,4 +6,4 @@ permissions:
   attestations: write
 jobs:
   call:
-    uses: shftwst/scratch-gate-experiments/.github/workflows/verify-reusable.yml@main
+    uses: ./.github/workflows/verify-reusable.yml
