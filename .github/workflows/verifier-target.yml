@@ -6,8 +6,8 @@ jobs:
   base-verifier:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - run: test ! -e FAIL
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if gh api "repos/${{ github.repository }}/contents/FAIL?ref=$HEAD_SHA" >/dev/null 2>&1; then echo "FAIL present"; exit 1; fi
