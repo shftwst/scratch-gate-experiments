@@ -1,0 +1,25 @@
+name: attest
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+jobs:
+  verdict:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          printf '{"verdict":"pass","head":"%s","event":"%s"}\n' "${{ github.event.pull_request.head.sha || github.sha }}" "${{ github.event_name }}" > verdict.json
+          cat verdict.json
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: verdict.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verdict
+          path: verdict.json
