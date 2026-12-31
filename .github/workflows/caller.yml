@@ -1,0 +1,9 @@
+name: caller
+on: pull_request
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+jobs:
+  call:
+    uses: shftwst/scratch-gate-experiments/.github/workflows/verify-reusable.yml@main

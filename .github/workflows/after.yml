@@ -1,0 +1,29 @@
+name: after
+on:
+  workflow_run:
+    workflows: [verifier]
+    types: [completed]
+permissions:
+  contents: read
+  statuses: write
+  id-token: write
+  attestations: write
+jobs:
+  base-verdict:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          state=success
+          if gh api "repos/${{ github.repository }}/contents/FAIL?ref=$HEAD_SHA" >/dev/null 2>&1; then state=failure; fi
+          printf '{"verdict":"%s","head":"%s"}\n' "$state" "$HEAD_SHA" > base-verdict.json
+          gh api -X POST "repos/${{ github.repository }}/statuses/$HEAD_SHA" -f state=$state -f context=base-verdict
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: base-verdict.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base-verdict
+          path: base-verdict.json
