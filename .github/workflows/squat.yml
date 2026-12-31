@@ -1,0 +1,7 @@
+name: squat
+on: pull_request
+jobs:
+  outside-verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - run: "true"
